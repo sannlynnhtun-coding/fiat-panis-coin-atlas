@@ -1,0 +1,14 @@
+import { chromium,expect } from '@playwright/test';
+const browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}});
+await page.goto('http://localhost:5173/');await page.waitForSelector('.coin-card');
+await page.locator('aside select').nth(0).selectOption('Myanmar');await expect(page.locator('.coin-card')).toHaveCount(9);
+await page.locator('aside select').nth(1).selectOption('1990');await expect(page.locator('.coin-card')).toHaveCount(3);
+await page.getByRole('button',{name:'Reset',exact:true}).click();await expect(page.locator('.coin-card')).toHaveCount(24);
+await page.getByLabel('List view',{exact:true}).click();await expect(page.locator('.coin-list')).toBeVisible();
+await page.getByLabel('Grid view',{exact:true}).click();
+await page.getByRole('button',{name:'About the atlas',exact:true}).click();await expect(page.getByRole('heading',{name:'A reference with a source'})).toBeVisible();
+await page.getByRole('button',{name:'Back to the catalogue',exact:false}).click();
+await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:'desktop-preview.png'});
+await page.setViewportSize({width:390,height:844});await page.screenshot({path:'mobile-preview.png'});
+await expect(page.locator('body')).toHaveJSProperty('scrollWidth',390);
+console.log('PASS: country and decade filters, reset, list/grid controls, about navigation, responsive page');await browser.close();
